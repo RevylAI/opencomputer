@@ -42,7 +42,8 @@ The JSON from `device start` has a viewer link the person can open to watch; giv
 - Files: `revyl computer files write <id> <path> --from <local file or ->` and `revyl computer files read <id> <path>`, paths relative to `/Users/computer/workspace`.
 - Screen: `revyl computer screenshot <id> --out mac.png` (read it before describing it), `click`, `type`, `key`, `scroll`; prefer keyboard input and `exec` checks over clicks on small targets.
 - Stop: `revyl computer stop <id> --wait`. On a persistent Mac, `--wait` returns once the disk is saved; never report it kept before that.
-- Start a stopped persistent Mac again: `revyl computer start <id> --wait`.
+- Start a stopped persistent Mac again: `revyl computer start <id> --wait`. Within about a minute of a stop whose save is still only on its Mac, start answers 409 `run_conflict`: wait 30 seconds and try again, up to 4 times.
+- Read a persistent Mac's state from `revyl computer get <id> --json` under `.persistent`: `.persistent.state` is the computer's (`running`, `stopped`, ...), `.persistent.saved_at` when its disk was last saved, and `.persistent.durable` whether that save has been copied off its Mac. The top-level `state` and `failure_reason` describe only its current run: a failed start can show `state: failed` while `.persistent.state` is `stopped` with its disk intact.
 - Snapshot (a named copy of a stopped persistent Mac's disk that `create --from-snapshot <name>` starts new Macs from): `revyl computer snapshot save <id> --name <name>`.
 - `revyl computer delete <id> --yes` deletes a persistent Mac and its saved disk for good: only when the person asks.
 
@@ -52,7 +53,7 @@ A persistent Mac itself has no name in Revyl (only its snapshots do), so this co
 
 `!var REVYL_MAC_DESIGN <computer_id> workspace`
 
-(`me` instead of `workspace` keeps it for their own threads only.) From then on every session has `$REVYL_MAC_DESIGN`: start it with `revyl computer start "$REVYL_MAC_DESIGN" --wait`, and stop it with `--wait` when the work is done. When asked which Macs the team has, list the `REVYL_MAC_` variables and check each with `revyl computer get <id> --json`.
+(`me` instead of `workspace` keeps it for their own threads only.) From then on every session has `$REVYL_MAC_DESIGN`: start it with `revyl computer start "$REVYL_MAC_DESIGN" --wait`, and stop it with `--wait` when the work is done. When asked which Macs the team has, list the `REVYL_MAC_` variables and check each with `revyl computer get <id> --json` (its `.persistent.state`).
 
 For a restore point, stop the Mac with `--wait` and save a named snapshot (`revyl computer snapshot save <id> --name <name>`, names are unique in the organization). `revyl computer create --from-snapshot <name> --wait --wait-timeout 10m --json` starts a new persistent Mac, with a new id, from that save; it does not reopen the same Mac.
 

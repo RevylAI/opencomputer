@@ -295,7 +295,11 @@ posts it to the thread.
   itself has no name in Revyl (only snapshots do), so a team keeps a live Mac's
   id as a variable:
   `!var REVYL_MAC_<NAME> <computer_id> workspace`. Every session then has
-  `$REVYL_MAC_<NAME>`. Persistent Macs need a paid Revyl plan; ephemeral ones
+  `$REVYL_MAC_<NAME>`. A Mac's own state is under `.persistent` in
+  `revyl computer get --json` (`state`, `saved_at`, `durable`); the top-level
+  `state` is its current run's. A start within a minute of a stop can answer
+  409 `run_conflict` while the save is still on its Mac, and the skill retries
+  it. Persistent Macs need a paid Revyl plan; ephemeral ones
   don't.
 - **Guard rails (in the skill).** A session touches only ids its own create
   or start returned, a `REVYL_MAC_*` variable names or the person gave it,
