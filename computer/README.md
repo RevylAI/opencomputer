@@ -72,6 +72,10 @@ Computer 👀 …  ✓ Edit src/auth/refresh.ts · ✓ Bash(npm test)
   in the session's commands, for this session, all of a person's sessions, or
   the whole Slack workspace ([details](#secrets)). Values that are not
   secret (an org name, a hostname) are variables: `!var NAME value`.
+- **Revyl devices and Macs.** With a `REVYL_API_KEY` secret, a session
+  starts iOS, Android and web devices to test what it changes, and cloud
+  Macs, including persistent ones a team keeps by name across threads
+  ([details](#revyl-devices-and-macs)).
 - **Zero-copy setup.** The Slack app is created, configured and installed from
   code. You paste one configuration token, once.
 
@@ -270,6 +274,32 @@ They are stored and delivered like secrets, with the same scopes, rules and
 not refuse files that contain them. Within one scope a name is either a secret
 or a variable. A variable does not replace a secret; setting a secret over a
 variable is allowed, because that only tightens it.
+
+### Revyl devices and Macs
+
+Sessions can test what they change on [Revyl](https://revyl.ai) cloud devices
+(iOS, Android, web) and work on Revyl cloud Macs. The session image ships a
+pinned `revyl` CLI (`REVYL_CLI_VERSION` in `deploy/image/versions.env`) and
+every session gets the `revyl` skill (`src/runner/skills/revyl.md`), which
+says how to start, drive, screenshot and stop them. Claude Code and Codex read
+the PNGs the CLI saves, so the model sees the device's screen, and `send_file`
+posts it to the thread.
+
+- **Key.** `!secret REVYL_API_KEY` with the "Just me" or workspace scope, or
+  the agent asks with `request_secret` when it needs one. Like every secret it
+  lives in the organization's Durable Object and reaches commands through
+  `values.sh`, and it is redacted from Slack.
+- **Persistent Macs.** A Mac created with `--persistent` keeps one
+  `computer_id`. Stopping it saves its disk, `start` cold-boots it again in any
+  thread, and `snapshot save` names a copy for new Macs. Revyl Macs have no
+  names, so a team keeps one as a variable:
+  `!var REVYL_MAC_<NAME> <computer_id> workspace`. Every session then has
+  `$REVYL_MAC_<NAME>`. Persistent Macs need a paid Revyl plan; ephemeral ones
+  don't.
+- **Guard rails (in the skill).** A session touches only ids its own create
+  or start returned, a `REVYL_MAC_*` variable names or the person gave it,
+  because an organization's Revyl lists include other people's Macs. It stops
+  everything it started before it finishes.
 
 ### Who can drive a session
 

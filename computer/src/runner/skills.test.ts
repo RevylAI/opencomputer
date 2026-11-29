@@ -19,6 +19,17 @@ describe('ensureSkills', () => {
     expect(md).toContain('## Pitfalls');
   });
 
+  it('names every shipped skill after its file, with a quoted description', async () => {
+    const cwd = await scratch();
+    const written = ensureSkills(cwd);
+    expect(written).toEqual(expect.arrayContaining(['revyl', 'slack-formatting']));
+    for (const name of written) {
+      const [, fm] = (await readFile(path.join(cwd, '.claude', 'skills', name, 'SKILL.md'), 'utf8')).split('---\n');
+      expect(fm).toMatch(new RegExp(`^name: ${name}\n`));
+      expect(fm).toMatch(/\ndescription: "(?:[^"\\]|\\.)*"\n/);
+    }
+  });
+
   it('removes a skill it wrote before that is no longer shipped, and leaves others alone', async () => {
     const cwd = await scratch();
     const source = await scratch();
@@ -40,7 +51,7 @@ describe('ensureSkills', () => {
     ensureSkills(cwd);
     ensureSkills(cwd); // idempotent
     const exclude = await readFile(path.join(cwd, '.git', 'info', 'exclude'), 'utf8');
-    expect(exclude).toBe('*.log\n.claude/skills/slack-formatting/\n.claude/skills/.calvin-skills\n');
+    expect(exclude).toBe('*.log\n.claude/skills/revyl/\n.claude/skills/slack-formatting/\n.claude/skills/.calvin-skills\n');
   });
 
   it('a missing source directory is a warning, not a failure', async () => {
