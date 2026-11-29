@@ -291,8 +291,9 @@ posts it to the thread.
   `values.sh`, and it is redacted from Slack.
 - **Persistent Macs.** A Mac created with `--persistent` keeps one
   `computer_id`. Stopping it saves its disk, `start` cold-boots it again in any
-  thread, and `snapshot save` names a copy for new Macs. Revyl Macs have no
-  names, so a team keeps one as a variable:
+  thread, and `snapshot save` names a copy that new Macs start from. The Mac
+  itself has no name in Revyl (only snapshots do), so a team keeps a live Mac's
+  id as a variable:
   `!var REVYL_MAC_<NAME> <computer_id> workspace`. Every session then has
   `$REVYL_MAC_<NAME>`. Persistent Macs need a paid Revyl plan; ephemeral ones
   don't.

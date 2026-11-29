@@ -48,11 +48,13 @@ The JSON from `device start` has a viewer link the person can open to watch; giv
 
 ### Keeping a persistent Mac for the team
 
-Revyl Macs have no names, so this computer keeps them as variables. After creating a persistent Mac someone wants to keep, give them the line to send in the thread, for example:
+A persistent Mac itself has no name in Revyl (only its snapshots do), so this computer keeps the live Mac's \`computer_id\` as a variable. After creating a persistent Mac someone wants to keep, give them the line to send in the thread, for example:
 
 `!var REVYL_MAC_DESIGN <computer_id> workspace`
 
 (`me` instead of `workspace` keeps it for their own threads only.) From then on every session has `$REVYL_MAC_DESIGN`: start it with `revyl computer start "$REVYL_MAC_DESIGN" --wait`, and stop it with `--wait` when the work is done. When asked which Macs the team has, list the `REVYL_MAC_` variables and check each with `revyl computer get <id> --json`.
+
+For a restore point, stop the Mac with `--wait` and save a named snapshot (`revyl computer snapshot save <id> --name <name>`, names are unique in the organization). `revyl computer create --from-snapshot <name> --wait --wait-timeout 10m --json` starts a new persistent Mac, with a new id, from that save; it does not reopen the same Mac.
 
 ## Before you finish
 
