@@ -48,7 +48,7 @@ The JSON from `device start` has a viewer link the person can open to watch; giv
 
 ### Keeping a persistent Mac for the team
 
-A persistent Mac itself has no name in Revyl (only its snapshots do), so this computer keeps the live Mac's \`computer_id\` as a variable. After creating a persistent Mac someone wants to keep, give them the line to send in the thread, for example:
+A persistent Mac itself has no name in Revyl (only its snapshots do), so this computer keeps the live Mac's `computer_id` as a variable. After creating a persistent Mac someone wants to keep, give them the line to send in the thread, for example:
 
 `!var REVYL_MAC_DESIGN <computer_id> workspace`
 
