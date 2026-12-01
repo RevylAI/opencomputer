@@ -25,7 +25,7 @@ Never pick an id out of `revyl computer list` or `revyl device list` because it 
 ## Devices: test the app on iOS, Android or web
 
 1. Find the app: `revyl app list --json`, and match the name the person used. When several match, ask which.
-2. Start it, never opening a browser (there is none): `revyl device start --platform ios --app-id <app> --computer none --no-open --json` (`android` or `web` likewise; `--build-version-id <build>` for one exact build). Record the session id and the viewer link it returns, and pass `--session-id <id>` to every later command. Start the iOS and Android devices of one check in parallel in one command: `revyl device start ... > ios.json & revyl device start ... > android.json & wait`; never poll for them with `pgrep -f`, which matches its own command line.
+2. Before starting anything for Bug Bazaar, check whether phones are already up on a dev loop on `$REVYL_MAC_BUILD` (step 2 of Hot reload below). When they are, use those two phones for the check, from the first tap, instead of starting new devices: the person is watching them. Otherwise start it, never opening a browser (there is none): `revyl device start --platform ios --app-id <app> --computer none --no-open --json` (`android` or `web` likewise; `--build-version-id <build>` for one exact build). Record the session id and the viewer link it returns, and pass `--session-id <id>` to every later command. Start the iOS and Android devices of one check in parallel in one command: `revyl device start ... > ios.json & revyl device start ... > android.json & wait`; never poll for them with `pgrep -f`, which matches its own command line.
 3. Look at the screen: `revyl device screenshot --session-id <id> --out ios-1.png`, then read the PNG yourself before you say what is on it or decide where to tap. Post the ones that show the person something (the state you found, the bug, the fix) with `send_file`.
 4. Act like a person would: `revyl device tap --session-id <id> --target "the Add to cart button"` (or `--x/--y` in the screenshot's pixels), `revyl device type --session-id <id> --target "the email field" --text "..."`, `revyl device swipe --session-id <id> --direction up`. Take a screenshot after each action that matters and read it: that is how you know the action worked. Typing is never retried blindly: if a type command fails or times out, screenshot first, it may have been typed.
 5. Stop it when done: `revyl device stop --session-id <id>`. A stop that reports `stopped: false` is run again.
@@ -34,7 +34,7 @@ The JSON from `device start` has a viewer link where the person can watch the de
 
 ### Report a check with a card
 
-End a device check with one `post_card` while the devices are still running, then stop them: a table with a row per device and at most four columns so it fits a Slack thread (for example device, what you saw, the numbers that matter, pass or fail), and a `LinkButton` per device opening its viewer link, labelled like "Watch iPhone live". Post the key screenshots with `send_file` just before it. A card with numbers to compare (prices, counts, timings) puts them side by side in the table.
+End a device check with one `post_card` while the devices are still running, then stop them (phones on a dev loop stay up; see Hot reload below): a table with a row per device and at most four columns so it fits a Slack thread (for example device, what you saw, the numbers that matter, pass or fail), and a `LinkButton` per device opening its viewer link, labelled like "Watch iPhone live". Post the key screenshots with `send_file` just before it. A card with numbers to compare (prices, counts, timings) puts them side by side in the table.
 
 ## Macs
 
@@ -60,6 +60,21 @@ A Mac has Xcode, iOS simulators, Homebrew and Node. To test a change on devices:
 3. Start devices on that exact build with `--build-version-id <build>` and run the same check as before.
 
 While you work on a Mac, show the person the Mac too: open what you changed where they can see it (for example `exec -- open -a TextEdit <file>` or the build running in Terminal), take `revyl computer screenshot`, read it, and post it with `send_file` once, before the device results.
+
+### Hot reload: phones on a dev loop running on the Mac
+
+When a persistent Mac holds the app's source with Revyl dev config (`.revyl/config.yaml`) and a dev build on a Revyl branch (for Bug Bazaar on `$REVYL_MAC_BUILD`: `~/workspace/bug-bazaar`, branch `dev-client`), open the phones through `revyl dev` on that Mac instead of `revyl device start`. A code change on the Mac then reaches both phones in seconds, with no build or upload.
+
+1. Find the Mac's current run: `RUN=$(revyl computer get "$REVYL_MAC_BUILD" --json | jq -r .persistent.run_session_id)`. The iPhone runs inside the Mac and needs this run id, not the computer id.
+2. Check for loops already running first: `revyl computer exec "$REVYL_MAC_BUILD" --env REVYL_API_KEY --cwd bug-bazaar -- /bin/bash -lc 'revyl dev status --json; revyl dev status --context android --json'`. When a loop already has a `session_id`, reuse it: don't start another (the Mac holds one iPhone at a time, so a second iOS start is refused). Screenshot its phone first; it may already show the app. Start only the loops that are missing.
+3. Start the missing loops in one exec, in parallel:
+   `revyl computer exec "$REVYL_MAC_BUILD" --env REVYL_API_KEY --timeout 15m --cwd bug-bazaar -- /bin/bash -lc "revyl dev start --platform ios --computer $RUN --no-build --branch dev-client --detach --json --no-open --timeout 1800 > /tmp/ios.json 2>&1 & revyl dev start --platform android --computer none --context android --port 8082 --no-build --branch dev-client --detach --json --no-open --timeout 1800 > /tmp/android.json 2>&1 & wait; cat /tmp/ios.json /tmp/android.json"`
+   Each JSON has `session_id`; drive the phones with `--session-id` as usual. Android is ready in about a minute; the iPhone inside the Mac can take up to 10 minutes, and its `--detach` gives up after 5 with a timeout while the loop keeps provisioning. On that timeout don't start it again: run the iOS `revyl dev status --json` every 30 seconds until it shows a `session_id`.
+4. As soon as they are up, before you tap anything, post a small card with two buttons so people can watch: "Watch BUILD + iPhone live" opening `https://app.revyl.ai/sessions/$RUN` (the Mac's desktop, with the iPhone on it) and "Watch Android live" opening the Android `viewer_url`.
+5. A dev build opens Expo's developer-menu sheet on first launch: tap its Continue button (on iOS, close the sheet with its X if it stays). If Android shows the dev launcher's "Development servers" screen, open the loop's deep link with `revyl device navigate --session-id <android> --url <deep_link_url>`, reading `deep_link_url` from `revyl dev status --context android --json` run on the Mac.
+6. Leave the phones and loops running when you finish a check that came from a dev loop: the person usually follows up with a fix. Say they are still up.
+7. A fix is an edit on the Mac (`exec` with `sed`, or `files write`). Saving the file is the rebuild: Fast Refresh updates both phones within seconds, often on the screen they are already showing. Never run xcodebuild, gradle or an upload for a JS-only change. Screenshot both phones a few seconds after the edit, and re-run the flow only if the screen didn't change. Show the change on the Mac's screen too (`git diff > /tmp/fix.diff && open -a TextEdit /tmp/fix.diff`).
+8. When the fix is verified and its card is posted, stop the loops and their phones: `revyl computer exec "$REVYL_MAC_BUILD" --env REVYL_API_KEY --cwd bug-bazaar -- /bin/bash -lc 'revyl dev stop --all'`, then confirm with `revyl device list --json` that neither session is left.
 
 ### Keeping a persistent Mac for the team
 
