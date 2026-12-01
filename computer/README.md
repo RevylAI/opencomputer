@@ -288,7 +288,11 @@ posts it to the thread.
 - **Key.** `!secret REVYL_API_KEY` with the "Just me" or workspace scope, or
   the agent asks with `request_secret` when it needs one. Like every secret it
   lives in the organization's Durable Object and reaches commands through
-  `values.sh`, and it is redacted from Slack.
+  `values.sh`, and it is redacted from Slack. One machine (`npm start`) has no
+  gateway, so there the secrets come from its environment: `REVYL_API_KEY`, or
+  the comma-separated names in `SECRETS`, are given to every session as
+  secrets and redacted from everything it posts, and each `REVYL_MAC_<NAME>`
+  in the environment is given to every session as a variable.
 - **Persistent Macs.** A Mac created with `--persistent` keeps one
   `computer_id`. Stopping it saves its disk, `start` cold-boots it again in any
   thread, and `snapshot save` names a copy that new Macs start from. The Mac
