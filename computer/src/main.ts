@@ -27,6 +27,9 @@ import { decodeActionId, type PermissionMode } from './protocol.js';
 import { takeTier } from './tiers.js';
 import { applyPromptCacheTtl, presetTtls } from './runner/cache-ttl.js';
 import { configureCompaction } from './runner/harness/claude/shadow.js';
+import { ensureSkills } from './runner/skills.js';
+import { SessionSecrets, redactingClient } from './runner/session-secrets.js';
+import { envSecrets } from './one-machine-secrets.js';
 
 loadEnv();
 const env = process.env;
@@ -37,6 +40,10 @@ const PORT = Number(env.PORT ?? 3170);
 applyPromptCacheTtl(env, { explicit: env.SP_PROMPT_CACHE_TTL, preset: presetTtls(env) }, undefined);
 // Compaction: between turns in a fork (runner/harness/claude/shadow.ts), Claude Code's own as the backstop.
 configureCompaction(env);
+
+const secrets = new SessionSecrets(path.resolve(import.meta.dirname, '..', '.secrets'));
+secrets.apply(envSecrets(env));
+const redacted = (client: WebClient) => redactingClient(client, (t) => secrets.redact(t));
 
 await ensureApp();
 const url = await startTunnel(PORT);
@@ -90,15 +97,19 @@ const persist = () => writeFileSync(STATE, JSON.stringify(infos, null, 2));
 
 function sessionFor(key: string, client: WebClient): Session | undefined {
   let s = live.get(key);
-  if (!s && infos[key]) live.set(key, (s = new Session(infos[key], client, persist)));
-  if (s) s.client = client;
+  if (!s && infos[key]) {
+    ensureSkills(infos[key].cwd);
+    live.set(key, (s = new Session(infos[key], redacted(client), persist, { secrets })));
+  }
+  if (s) s.client = redacted(client);
   return s;
 }
 
 function create(info: SessionInfo, client: WebClient): Session {
   infos[info.key] = info;
   persist();
-  const s = new Session(info, client, persist);
+  ensureSkills(info.cwd);
+  const s = new Session(info, redacted(client), persist, { secrets });
   live.set(info.key, s);
   return s;
 }

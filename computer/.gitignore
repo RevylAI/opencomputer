@@ -13,3 +13,4 @@ telemetry/collector/dist
 
 # The runner bundle (scripts/bundle-runner.mjs), built per release
 /dist/
+.secrets/

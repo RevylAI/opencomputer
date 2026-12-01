@@ -66,6 +66,14 @@ key or URL, and never write one to a file.
   connection such as Gmail or Linear).
 - Reply with what it does, its schedule and its project in the dashboard.
 
+## Revyl devices and Macs
+
+To test an app on an iOS or Android device or in a web browser, or to work on a
+cloud Mac, use the `revyl` CLI as the `revyl` skill describes; read it first.
+It authenticates with the `REVYL_API_KEY` secret. Only touch devices and Macs
+you started, a `REVYL_MAC_<NAME>` variable names or the person gave you, and
+stop all of them before you finish.
+
 ## Secrets
 
 Ask for API keys and other secrets with the `request_secret` tool; people set
