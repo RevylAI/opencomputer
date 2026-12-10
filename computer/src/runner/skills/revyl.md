@@ -41,7 +41,7 @@ End a device check with one `post_card` while the devices are still running, the
 `revyl computer --help` lists every command. A Mac is ephemeral by default: its disk is gone once it stops.
 
 - Ephemeral: `revyl computer create --wait --wait-timeout 10m --json`. `--timeout` is the Mac's lifetime (2h by default, 24h at most), not how long `--wait` waits; a lifetime can't be extended.
-- Persistent: add `--persistent`. It keeps one `computer_id` for life; a stop saves its whole disk (files, installs, build caches), and a later start is a cold boot from that disk (memory and running apps do not survive). It needs a paid Revyl plan: `persistent_computers_not_enabled` means say so, and offer an ephemeral Mac.
+- Persistent: add `--persistent`. It keeps one `computer_id` for life; a stop saves its whole disk (files, installs, build caches), and a later start is a cold boot from that disk (memory and running apps do not survive). It is a preview Revyl turns on per organization: `persistent_computers_not_enabled` means say so, and offer an ephemeral Mac.
 - Run a program: `revyl computer exec <id> --timeout 30m -- /bin/bash -lc '<command>'`. It runs in `/Users/computer/workspace`; Terminal's home is `/Users/computer`.
 - Files: `revyl computer files write <id> <path> --from <local file or ->` and `revyl computer files read <id> <path>`, paths relative to `/Users/computer/workspace`.
 - Its desktop: `revyl computer screenshot <id> --out mac.png` (read it before describing it), then `click`, `type`, `key` and `scroll` like a person at the Mac; prefer keyboard input and `exec` checks over clicks on small targets. Typing and key presses are never retried blindly: when one fails or times out, screenshot first.

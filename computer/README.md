@@ -303,8 +303,8 @@ posts it to the thread.
   `revyl computer get --json` (`state`, `saved_at`, `durable`); the top-level
   `state` is its current run's. A start within a minute of a stop can answer
   409 `run_conflict` while the save is still on its Mac, and the skill retries
-  it. Persistent Macs need a paid Revyl plan; ephemeral ones
-  don't.
+  it. Persistent Macs are a preview Revyl turns on per
+  organization; ephemeral ones aren't.
 - **Guard rails (in the skill).** A session touches only ids its own create
   or start returned, a `REVYL_MAC_*` variable names or the person gave it,
   because an organization's Revyl lists include other people's Macs. It stops
