@@ -513,6 +513,7 @@ async function onHost(m: HostToRunner) {
       return gateway.answer(m.id, m);
     case 'secrets':
       secrets.apply(m.secrets);
+      if (ss) ensureSkills(ss.forkPath); // a skill that needs a secret (`requires-env`) comes or goes with it
       return api?.api.tap.asks.secretsSet(m.secrets.map((secret) => secret.name));
     case 'preview-ports': return previews.restore(m.ports); // after a resume: its previews answer again without a new `preview` (work 103)
     case 'secret-asked':

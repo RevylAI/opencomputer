@@ -106,6 +106,17 @@ RUN : "${CODEX_VERSION:?}" "${CLAUDE_CODE_VERSION:?}" "${OPENCOMPUTER_CLI_VERSIO
  && rm -rf /root/.npm /root/.cache \
  && claude --version && /usr/local/bin/opencomputer --version && lim --version && /usr/local/lib/codex/bin/codex --version
 
+# Revyl's CLI, a static binary from its GitHub release, checksum-verified.
+ARG REVYL_CLI_VERSION
+RUN : "${REVYL_CLI_VERSION:?}" \
+ && tmp="$(mktemp -d)" && cd "$tmp" \
+ && url="https://github.com/RevylAI/revyl-cli/releases/download/v${REVYL_CLI_VERSION}" \
+ && curl -fsSL --retry 5 "$url/revyl-linux-amd64" -o revyl-linux-amd64 \
+ && curl -fsSL --retry 5 "$url/checksums.txt" | grep ' revyl-linux-amd64$' | sha256sum -c - \
+ && install -m 0755 revyl-linux-amd64 /usr/local/bin/revyl \
+ && cd / && rm -rf "$tmp" \
+ && [[ "$(revyl version)" == *"revyl version v${REVYL_CLI_VERSION}"* ]]
+
 # ---- user and config
 # agent is uid and gid 1500, as on every computer (`--userns=keep-id` maps the
 # host's agent onto it). Podman copies the image's content at /home/agent into
